@@ -1,0 +1,51 @@
+{
+  "name": "@linoSAP/campay-plugin",
+  "version": "1.0.0",
+  "description": "Plugin d'intégration CamPay pour paiements Mobile Money au Cameroun (MTN et Orange)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "clean": "rm -rf dist",
+    "demo": "python3 implementation-example/serve.py",
+    "demo:serve": "python3 implementation-example/serve.py --no-open",
+    "demo:open": "python3 -m webbrowser http://127.0.0.1:8787/implementation-example/simulation.html",
+    "prepublishOnly": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "node --loader ts-node/esm test-integration.ts"
+  },
+  "keywords": [
+    "campay",
+    "mobile-money",
+    "mtn",
+    "orange",
+    "cameroun",
+    "payment"
+  ],
+  "author": "Lino SAP",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "@vitest/coverage-v8": "^4.1.4",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

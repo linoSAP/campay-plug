@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulation CamPay Plugin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./simulation.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <main class="shell">
+      <section class="hero panel">
+        <div class="hero-copy">
+          <p class="eyebrow">Implementation Example</p>
+          <h1>Simulation CamPay, prete a inspirer une vraie integration.</h1>
+          <p class="hero-text">
+            Ce parcours illustre une implementation en deux etapes :
+            authentification CamPay, puis collecte d'une operation Mobile
+            Money avec retour de statut et payload JSON exploitable par un
+            service.
+          </p>
+
+          <div class="hero-notes">
+            <div class="note-chip">
+              <span class="note-label">Mode</span>
+              <strong id="mode-chip">DEV</strong>
+            </div>
+            <div class="note-chip">
+              <span class="note-label">Workflow</span>
+              <strong>Auth > Collect > Polling</strong>
+            </div>
+            <div class="note-chip">
+              <span class="note-label">Sortie</span>
+              <strong>Message + JSON service</strong>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-side">
+          <div class="mini-card">
+            <p class="mini-title">Point cle</p>
+            <p>
+              Cette page est une interface de test. Elle peut utiliser les
+              acces <code>DEV</code> et <code>PROD</code>, mais ne doit pas
+              etre deployee telle quelle en production cote navigateur.
+            </p>
+          </div>
+
+          <div class="mini-card" id="environment-card">
+            <p class="mini-title">Sandbox presets</p>
+            <div class="preset-grid">
+              <button type="button" class="preset-btn" data-phone="237677777777" data-operator="MTN">
+                MTN succes
+              </button>
+              <button type="button" class="preset-btn" data-phone="237677777770" data-operator="MTN">
+                MTN echec
+              </button>
+              <button type="button" class="preset-btn" data-phone="237699999999" data-operator="ORANGE">
+                Orange succes
+              </button>
+              <button type="button" class="preset-btn" data-phone="237699999990" data-operator="ORANGE">
+                Orange echec
+              </button>
+            </div>
+            <p class="mini-hint">
+              Disponibles uniquement en <code>DEV</code> pour accelerer les
+              tests de bout en bout.
+            </p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="workspace">
+        <div class="flow">
+          <section class="panel step-card" id="step-auth-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Etape 1</p>
+                <h2>Acces CamPay</h2>
+              </div>
+              <span class="status-pill neutral" id="auth-pill">A verifier</span>
+            </div>
+
+            <form id="auth-form" class="form-grid">
+              <fieldset class="mode-switch">
+                <legend>Environnement</legend>
+                <label class="mode-option">
+                  <input type="radio" name="environment" value="DEV" checked />
+                  <span>DEV</span>
+                </label>
+                <label class="mode-option">
+                  <input type="radio" name="environment" value="PROD" />
+                  <span>PROD</span>
+                </label>
+              </fieldset>
+
+              <label class="field">
+                <span>Username applicatif</span>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  autocomplete="username"
+                  placeholder="Entrez votre app username CamPay"
+                  required
+                />
+              </label>
+
+              <label class="field">
+                <span>Password applicatif</span>
+                <div class="password-wrap">
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="Entrez votre app password CamPay"
+                    required
+                  />
+                  <button type="button" class="ghost-btn" id="toggle-password">
+                    Voir
+                  </button>
+                </div>
+              </label>
+
+              <div class="action-row">
+                <button type="submit" class="primary-btn" id="auth-submit">
+                  Tester les acces
+                </button>
+                <button type="button" class="secondary-btn" id="reset-auth">
+                  Reinitialiser
+                </button>
+              </div>
+            </form>
+
+            <div class="auth-summary" id="auth-summary">
+              <p class="summary-title">Etat de l'authentification</p>
+              <p id="auth-message">
+                Selectionnez l'environnement puis saisissez vos credentials
+                CamPay.
+              </p>
+            </div>
+          </section>
+
+          <section class="panel step-card locked" id="step-operation-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Etape 2</p>
+                <h2>Operation a collecter</h2>
+              </div>
+              <span class="status-pill neutral" id="transaction-pill">En attente</span>
+            </div>
+
+            <form id="transaction-form" class="form-grid">
+              <label class="field">
+                <span>Operateur vise</span>
+                <select id="operator" name="operator">
+                  <option value="MTN">MTN</option>
+                  <option value="ORANGE">Orange</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Prenom</span>
+                <input id="first-name" name="firstName" type="text" placeholder="Ex: Nella" required />
+              </label>
+
+              <label class="field">
+                <span>Nom</span>
+                <input id="last-name" name="lastName" type="text" placeholder="Ex: Ndzi" required />
+              </label>
+
+              <label class="field">
+                <span>Telephone client</span>
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  inputmode="numeric"
+                  placeholder="2376XXXXXXXX"
+                  required
+                />
+              </label>
+
+              <label class="field">
+                <span>Montant (XAF)</span>
+                <input
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  min="1"
+                  step="1"
+                  placeholder="25"
+                  required
+                />
+              </label>
+
+              <label class="field">
+                <span>Motif / Description</span>
+                <input
+                  id="description"
+                  name="description"
+                  type="text"
+                  placeholder="Paiement abonnement mensuel"
+                  required
+                />
+              </label>
+
+              <label class="field">
+                <span>Reference service</span>
+                <input
+                  id="service-reference"
+                  name="serviceReference"
+                  type="text"
+                  placeholder="SVC-20260420-001"
+                  maxlength="100"
+                  required
+                />
+              </label>
+
+              <label class="field">
+                <span>Email client (optionnel)</span>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="client@example.com"
+                />
+              </label>
+
+              <label class="field field-full">
+                <span>Notes service (optionnel)</span>
+                <textarea
+                  id="service-notes"
+                  name="serviceNotes"
+                  rows="4"
+                  placeholder="Informations additionnelles utiles a votre service apres confirmation du paiement."
+                ></textarea>
+              </label>
+
+              <div class="action-row">
+                <button type="submit" class="primary-btn" id="transaction-submit">
+                  Lancer la transaction
+                </button>
+                <button type="button" class="secondary-btn" id="prefill-demo">
+                  Precharger un cas de demo
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <aside class="sidebar">
+          <section class="panel timeline-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Suivi</p>
+                <h2>Chronologie</h2>
+              </div>
+            </div>
+
+            <ol class="timeline" id="timeline">
+              <li data-step="auth">Credentials saisis et valides</li>
+              <li data-step="collect">Collect initie via le plugin</li>
+              <li data-step="status">Statut CamPay consolide</li>
+              <li data-step="payload">Payload JSON pret pour le service</li>
+            </ol>
+          </section>
+
+          <section class="panel result-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Retour transaction</p>
+                <h2>Etat en direct</h2>
+              </div>
+              <span class="status-pill neutral" id="live-pill">Idle</span>
+            </div>
+
+            <div class="result-banner neutral" id="result-banner" aria-live="polite">
+              La transaction n'a pas encore demarre.
+            </div>
+
+            <dl class="facts">
+              <div>
+                <dt>Reference CamPay</dt>
+                <dd id="fact-reference">-</dd>
+              </div>
+              <div>
+                <dt>USSD</dt>
+                <dd id="fact-ussd">-</dd>
+              </div>
+              <div>
+                <dt>Operateur confirme</dt>
+                <dd id="fact-operator">-</dd>
+              </div>
+              <div>
+                <dt>Dernier statut</dt>
+                <dd id="fact-status">-</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="panel payload-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">JSON de sortie</p>
+                <h2>Payload service</h2>
+              </div>
+              <button type="button" class="ghost-btn" id="copy-json">
+                Copier
+              </button>
+            </div>
+
+            <pre id="json-output" class="json-output">{
+  "message": "Le payload apparaitra ici apres une transaction reussie."
+}</pre>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <noscript>
+      Cette demonstration a besoin de JavaScript pour piloter
+      l'authentification, la transaction et le polling de statut.
+    </noscript>
+
+    <script type="module" src="./simulation.js"></script>
+  </body>
+</html>
